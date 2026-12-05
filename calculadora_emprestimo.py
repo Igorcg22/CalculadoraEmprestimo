@@ -1,3 +1,4 @@
+"""Módulo de regras de negócio para empréstimos e multas da biblioteca."""
 from enum import Enum
 
 
