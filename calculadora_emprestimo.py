@@ -1,5 +1,3 @@
-"""Módulo de regras de negócio para empréstimos e multas da biblioteca."""
-
 from enum import Enum
 
 
@@ -23,6 +21,12 @@ class CalculadoraEmprestimo:
         PerfilUsuario.POS_GRADUACAO: {"limite": 5, "prazo": 30},
         PerfilUsuario.PROFESSOR: {"limite": 10, "prazo": 45},
     }
+
+    _DIAS_ISENCAO = 3
+    _DIAS_FAIXA_BASICA = 10
+    _VALOR_DIA_BASICO = 2.50
+    _VALOR_DIA_EXCEDENTE = 5.00
+    _TETO_MULTA = 150.00
 
     @classmethod
     def _validar_perfil(cls, perfil: PerfilUsuario) -> None:
@@ -54,7 +58,24 @@ class CalculadoraEmprestimo:
             )
 
         return regra["prazo"]
-    
+
     def calcular_multa(self, dias_atraso: int, perfil: PerfilUsuario) -> float:
         """Calcula o valor da multa por atraso respeitando isenção, faixas e teto."""
-        raise NotImplementedError("Método ainda não implementado.")
+        self._validar_perfil(perfil)
+
+        if dias_atraso < 0:
+            raise ValueError("Quantidade de dias de atraso não pode ser negativa.")
+
+        if dias_atraso <= self._DIAS_ISENCAO:
+            return 0.0
+
+        if dias_atraso <= self._DIAS_FAIXA_BASICA:
+            multa = dias_atraso * self._VALOR_DIA_BASICO
+        else:
+            dias_excedentes = dias_atraso - self._DIAS_FAIXA_BASICA
+            multa = (
+                self._DIAS_FAIXA_BASICA * self._VALOR_DIA_BASICO
+                + dias_excedentes * self._VALOR_DIA_EXCEDENTE
+            )
+
+        return min(multa, self._TETO_MULTA)

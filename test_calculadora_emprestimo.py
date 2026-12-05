@@ -1,5 +1,3 @@
-"""Testes unitários para o módulo CalculadoraEmprestimo seguindo o padrão AAA."""
-
 import pytest
 
 from calculadora_emprestimo import (
@@ -9,8 +7,8 @@ from calculadora_emprestimo import (
 )
 
 
-@pytest.fixture
-def calculadora() -> CalculadoraEmprestimo:
+@pytest.fixture(name="calculadora")
+def fixture_calculadora() -> CalculadoraEmprestimo:
     """Instância padrão da calculadora para os testes."""
     return CalculadoraEmprestimo()
 
