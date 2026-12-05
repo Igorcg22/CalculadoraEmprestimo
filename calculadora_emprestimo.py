@@ -54,3 +54,7 @@ class CalculadoraEmprestimo:
             )
 
         return regra["prazo"]
+    
+    def calcular_multa(self, dias_atraso: int, perfil: PerfilUsuario) -> float:
+        """Calcula o valor da multa por atraso respeitando isenção, faixas e teto."""
+        raise NotImplementedError("Método ainda não implementado.")

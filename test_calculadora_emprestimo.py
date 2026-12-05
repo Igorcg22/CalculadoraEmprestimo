@@ -15,10 +15,8 @@ def calculadora() -> CalculadoraEmprestimo:
     return CalculadoraEmprestimo()
 
 
-# =====================================================================
-# RF01 — Elegibilidade e Prazo de Empréstimo
-# =====================================================================
 
+# RF01
 
 @pytest.mark.parametrize(
     "perfil, livros_atuais, livros_solicitados, prazo_esperado",
@@ -116,3 +114,55 @@ def test_validar_emprestimo_entradas_invalidas(
         calculadora.validar_emprestimo(
             perfil, livros_atuais, livros_solicitados, possui_pendencia
         )
+
+
+
+# RF02
+
+@pytest.mark.parametrize(
+    "dias_atraso, valor_esperado",
+    [
+        (0, 0.00),    # Fronteira inferior da isenção
+        (3, 0.00),    # Fronteira superior da isenção
+        (4, 10.00),   # Início da faixa básica (4 * 2,50)
+        (10, 25.00),  # Limite da faixa básica (10 * 2,50)
+        (11, 30.00),  # Início da faixa excedente (25,00 + 1 * 5,00)
+        (34, 145.00), # Abaixo do teto (25,00 + 24 * 5,00)
+        (35, 150.00), # Ponto exato do teto (25,00 + 25 * 5,00)
+        (36, 150.00), # Acima do teto (limitado a 150,00)
+        (90, 150.00), # Teto para atrasos longos
+    ],
+)
+def test_calcular_multa_faixas_e_valores_limite(
+    calculadora: CalculadoraEmprestimo,
+    dias_atraso: int,
+    valor_esperado: float,
+) -> None:
+    """Deve calcular corretamente a multa nas fronteiras e aplicar o teto de R$150,00."""
+    # Arrange
+    perfil = PerfilUsuario.GRADUACAO
+
+    # Act
+    multa = calculadora.calcular_multa(dias_atraso, perfil)
+
+    # Assert
+    assert multa == pytest.approx(valor_esperado)
+
+
+@pytest.mark.parametrize(
+    "dias_atraso, perfil",
+    [
+        (-1, PerfilUsuario.PROFESSOR),
+        (5, None),
+        (5, "ALUNO_EXTERNO"),
+    ],
+)
+def test_calcular_multa_entradas_invalidas(
+    calculadora: CalculadoraEmprestimo,
+    dias_atraso: int,
+    perfil,
+) -> None:
+    """Deve lançar ValueError para dias negativos ou perfil nulo/desconhecido."""
+    # Arrange & Act & Assert
+    with pytest.raises(ValueError):
+        calculadora.calcular_multa(dias_atraso, perfil)
