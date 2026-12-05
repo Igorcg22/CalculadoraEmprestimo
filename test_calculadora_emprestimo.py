@@ -164,3 +164,23 @@ def test_calcular_multa_entradas_invalidas(
     # Arrange & Act & Assert
     with pytest.raises(ValueError):
         calculadora.calcular_multa(dias_atraso, perfil)
+
+@pytest.mark.parametrize(
+    "perfil, dias_atraso, valor_esperado",
+    [
+        (PerfilUsuario.POS_GRADUACAO, 5, 12.50),
+        (PerfilUsuario.PROFESSOR, 12, 35.00),
+    ],
+)
+def test_calcular_multa_outros_perfis_validos(
+    calculadora: CalculadoraEmprestimo,
+    perfil: PerfilUsuario,
+    dias_atraso: int,
+    valor_esperado: float,
+) -> None:
+    """Deve aplicar o mesmo cálculo de multa para Pós-Graduação e Professor."""
+    # Arrange & Act
+    multa = calculadora.calcular_multa(dias_atraso, perfil)
+
+    # Assert
+    assert multa == pytest.approx(valor_esperado)
